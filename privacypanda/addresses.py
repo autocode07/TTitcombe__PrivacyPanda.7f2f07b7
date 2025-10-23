@@ -47,20 +47,28 @@ def check_addresses(df: pd.DataFrame) -> List:
     List
         The names of columns which contain at least one address
     """
-    private_cols = []
-
-    for col in df:
-        row = df[col]
-
-        # Only check column if it may contain strings
-        if row.dtype == OBJECT_DTYPE:
-            for item in row:
-                item = str(item)  # convert incase column has mixed data types
-
-                if UK_POSTCODE_PATTERN.match(item) or SIMPLE_ADDRESS_PATTERN.match(
-                    item
-                ):
-                    private_cols.append(col)
-                    break  # 1 failure is enough
-
-    return private_cols
+    address_columns = []
+    
+    for column_name in df.columns:
+        # Only check columns with object dtype (likely strings)
+        if df[column_name].dtype == OBJECT_DTYPE:
+            # Check each value in the column
+            for value in df[column_name]:
+                # Skip NaN values
+                if pd.isna(value):
+                    continue
+                
+                # Convert to string if not already
+                value_str = str(value)
+                
+                # Check if value matches UK postcode pattern
+                if UK_POSTCODE_PATTERN.search(value_str):
+                    address_columns.append(column_name)
+                    break
+                
+                # Check if value matches simple address pattern
+                if SIMPLE_ADDRESS_PATTERN.search(value_str):
+                    address_columns.append(column_name)
+                    break
+    
+    return address_columns
