@@ -57,10 +57,4 @@ def check_addresses(df: pd.DataFrame) -> List:
             for item in row:
                 item = str(item)  # convert incase column has mixed data types
 
-                if UK_POSTCODE_PATTERN.match(item) or SIMPLE_ADDRESS_PATTERN.match(
-                    item
-                ):
-                    private_cols.append(col)
-                    break  # 1 failure is enough
-
     return private_cols
